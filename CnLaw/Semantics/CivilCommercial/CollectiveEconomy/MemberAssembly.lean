@@ -1333,6 +1333,308 @@ theorem candidate_outcomes_differ :
     rw [hneg] at h'
     cases h'
 
+/-- 六候选的共同适用域。每个候选的 `applies` 均为真；后续每个分歧见证同时满足
+这一共同适用域和相应候选的合成事实前提。 -/
+@[legal_auxiliary "六候选共同适用域的合成核验，不是现行法规则"]
+def candidatePairDomain (c : RecallCase) : Prop :=
+  literalCandidate.applies c ∧ charterCandidate.applies c ∧
+  supervisoryCandidate.applies c ∧ orderedCandidate.applies c ∧
+  selfCandidate.applies c ∧ representativeCandidate.applies c
+
+@[legal_auxiliary "只激活监事会召集路径的合成见证，不是法律规则"]
+def supervisoryWitness : RecallCase :=
+  { charterWitness with
+    charterConvenes := .negated
+    supervisoryConvenes := .established }
+
+@[legal_auxiliary "只激活上级责令召集路径的合成见证，不是法律规则"]
+def orderedWitness : RecallCase :=
+  { charterWitness with
+    charterConvenes := .negated
+    orderedConvenes := .established }
+
+@[legal_auxiliary "只激活成员自行召集路径并满足资格字段的合成见证，不是法律规则"]
+def selfWitness : RecallCase :=
+  { charterWitness with
+    charterConvenes := .negated
+    membersSelfConvene := .established
+    selfConvocationQualified := .established }
+
+@[legal_auxiliary "只激活成员代表大会罢免路径（章程授权、已召开、六十名代表四十票）的合成见证，不是法律规则"]
+def representativeWitness : RecallCase :=
+  { charterWitness with
+    charterConvenes := .negated
+    representativeAssembly := .established
+    charterConfersRecall := .established
+    representativesConvene := .established
+    representativeCount := 60
+    representativeYes := 40 }
+
+@[legal_auxiliary "候选解释共同适用域的合成核验，不是法定结论"]
+private theorem candidatePairDomain_always (c : RecallCase) : candidatePairDomain c := by
+  simp [candidatePairDomain, literalCandidate, charterCandidate, supervisoryCandidate,
+    orderedCandidate, selfCandidate, representativeCandidate]
+
+@[legal_auxiliary "候选解释路径的合成核验，不是法定结论"]
+private theorem literalCandidate_holds_councilWitness :
+    literalCandidate.holds councilWitness := by
+  simpa [literalCandidate] using literalRecall_positive_control.1
+
+@[legal_auxiliary "候选解释路径的合成核验，不是法定结论"]
+private theorem charterCandidate_holds_charterWitness :
+    charterCandidate.holds charterWitness := by
+  unfold charterCandidate alternativeRecall alternativeSession noticeStatus
+    presenceStatus decisionPasses twoThirdsReached
+  decide
+
+@[legal_auxiliary "候选解释路径的合成核验，不是法定结论"]
+private theorem supervisoryCandidate_holds_supervisoryWitness :
+    supervisoryCandidate.holds supervisoryWitness := by
+  unfold supervisoryCandidate supervisoryWitness alternativeRecall alternativeSession
+    noticeStatus presenceStatus decisionPasses twoThirdsReached
+  decide
+
+@[legal_auxiliary "候选解释路径的合成核验，不是法定结论"]
+private theorem orderedCandidate_holds_orderedWitness :
+    orderedCandidate.holds orderedWitness := by
+  unfold orderedCandidate orderedWitness alternativeRecall alternativeSession
+    noticeStatus presenceStatus decisionPasses twoThirdsReached
+  decide
+
+@[legal_auxiliary "候选解释路径的合成核验，不是法定结论"]
+private theorem selfCandidate_holds_selfWitness :
+    selfCandidate.holds selfWitness := by
+  unfold selfCandidate selfWitness alternativeRecall alternativeSession
+    noticeStatus presenceStatus decisionPasses twoThirdsReached
+  decide
+
+@[legal_auxiliary "候选解释路径的合成核验，不是法定结论"]
+private theorem representativeCandidate_holds_representativeWitness :
+    representativeCandidate.holds representativeWitness := by
+  unfold representativeCandidate representativeWitness representativeRecall
+    decisionPasses twoThirdsReached
+  decide
+
+@[legal_auxiliary "替代召集路径的合成核验，不是法定结论"]
+private theorem alternativeSession_negated_of_convened (c : RecallCase)
+    (convened : FactStatus) (h : convened = .negated) :
+    alternativeSession c convened = .negated := by
+  unfold alternativeSession
+  exact all_negated_of_mem (by simp [h]) h
+
+@[legal_auxiliary "替代召集路径的合成核验，不是法定结论"]
+private theorem alternativeRecall_negated_of_session (c : RecallCase)
+    (convened qualified : FactStatus)
+    (h : alternativeSession c convened = .negated) :
+    alternativeRecall c convened qualified = .negated := by
+  unfold alternativeRecall
+  exact all_negated_of_mem (by simp [h]) h
+
+@[legal_auxiliary "替代召集路径的合成核验，不是法定结论"]
+private theorem alternativeRecall_negated_of_convened (c : RecallCase)
+    (convened qualified : FactStatus) (h : convened = .negated) :
+    alternativeRecall c convened qualified = .negated :=
+  alternativeRecall_negated_of_session c convened qualified
+    (alternativeSession_negated_of_convened c convened h)
+
+@[legal_auxiliary "替代召集路径的合成核验，不是法定结论"]
+private theorem alternativeRecall_negated_of_qualified (c : RecallCase)
+    (convened qualified : FactStatus) (h : qualified = .negated) :
+    alternativeRecall c convened qualified = .negated := by
+  unfold alternativeRecall
+  exact all_negated_of_mem (by simp [h]) h
+
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+private theorem literalCandidate_not_holds_of_council_negated (c : RecallCase)
+    (h : c.councilConvenes = .negated) : ¬ literalCandidate.holds c := by
+  intro hc
+  have hn : literalRecall c = .negated := literalRecall_requires_council c h
+  have he : literalRecall c = .established := by
+    simpa [literalCandidate] using hc
+  rw [hn] at he
+  cases he
+
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+private theorem charterCandidate_not_holds_of_charter_negated (c : RecallCase)
+    (h : c.charterConvenes = .negated) : ¬ charterCandidate.holds c := by
+  intro hc
+  have hn : alternativeRecall c c.charterConvenes .established = .negated :=
+    alternativeRecall_negated_of_convened c c.charterConvenes .established h
+  have he : alternativeRecall c c.charterConvenes .established = .established := by
+    simpa [charterCandidate] using hc
+  rw [hn] at he
+  cases he
+
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+private theorem supervisoryCandidate_not_holds_of_convenes_negated (c : RecallCase)
+    (h : c.supervisoryConvenes = .negated) : ¬ supervisoryCandidate.holds c := by
+  intro hc
+  have hn : alternativeRecall c c.supervisoryConvenes .established = .negated :=
+    alternativeRecall_negated_of_convened c c.supervisoryConvenes .established h
+  have he : alternativeRecall c c.supervisoryConvenes .established = .established := by
+    simpa [supervisoryCandidate] using hc
+  rw [hn] at he
+  cases he
+
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+private theorem orderedCandidate_not_holds_of_convenes_negated (c : RecallCase)
+    (h : c.orderedConvenes = .negated) : ¬ orderedCandidate.holds c := by
+  intro hc
+  have hn : alternativeRecall c c.orderedConvenes .established = .negated :=
+    alternativeRecall_negated_of_convened c c.orderedConvenes .established h
+  have he : alternativeRecall c c.orderedConvenes .established = .established := by
+    simpa [orderedCandidate] using hc
+  rw [hn] at he
+  cases he
+
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+private theorem selfCandidate_not_holds_of_qualified_negated (c : RecallCase)
+    (h : c.selfConvocationQualified = .negated) : ¬ selfCandidate.holds c := by
+  intro hc
+  have hn : alternativeRecall c c.membersSelfConvene c.selfConvocationQualified = .negated :=
+    alternativeRecall_negated_of_qualified c c.membersSelfConvene c.selfConvocationQualified h
+  have he : alternativeRecall c c.membersSelfConvene c.selfConvocationQualified = .established := by
+    simpa [selfCandidate] using hc
+  rw [hn] at he
+  cases he
+
+/-- 字面候选与监事会候选在只激活字面路径的同一见证上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_literal_supervisory :
+    Interpretation.DisagreeOn (fun c => c = councilWitness ∧ candidatePairDomain c)
+      literalCandidate.holds supervisoryCandidate.holds := by
+  refine ⟨councilWitness, ⟨rfl, candidatePairDomain_always councilWitness⟩, Or.inl ⟨?_, ?_⟩⟩
+  · exact literalCandidate_holds_councilWitness
+  · exact supervisoryCandidate_not_holds_of_convenes_negated councilWitness rfl
+
+/-- 字面候选与上级责令候选在只激活字面路径的同一见证上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_literal_ordered :
+    Interpretation.DisagreeOn (fun c => c = councilWitness ∧ candidatePairDomain c)
+      literalCandidate.holds orderedCandidate.holds := by
+  refine ⟨councilWitness, ⟨rfl, candidatePairDomain_always councilWitness⟩, Or.inl ⟨?_, ?_⟩⟩
+  · exact literalCandidate_holds_councilWitness
+  · exact orderedCandidate_not_holds_of_convenes_negated councilWitness rfl
+
+/-- 字面候选与成员自行召集候选在只激活字面路径的同一见证上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_literal_self :
+    Interpretation.DisagreeOn (fun c => c = councilWitness ∧ candidatePairDomain c)
+      literalCandidate.holds selfCandidate.holds := by
+  refine ⟨councilWitness, ⟨rfl, candidatePairDomain_always councilWitness⟩, Or.inl ⟨?_, ?_⟩⟩
+  · exact literalCandidate_holds_councilWitness
+  · exact selfCandidate_not_holds_of_qualified_negated councilWitness rfl
+
+/-- 字面候选与成员代表大会候选在只激活成员代表大会路径（含章程授权与召开）
+的同一见证上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_literal_representative :
+    Interpretation.DisagreeOn (fun c => c = representativeWitness ∧ candidatePairDomain c)
+      literalCandidate.holds representativeCandidate.holds := by
+  refine ⟨representativeWitness, ⟨rfl, candidatePairDomain_always representativeWitness⟩,
+    Or.inr ⟨?_, ?_⟩⟩
+  · exact representativeCandidate_holds_representativeWitness
+  · exact literalCandidate_not_holds_of_council_negated representativeWitness rfl
+
+/-- 章程候选与监事会候选在 `charterWitness` 上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_charter_supervisory :
+    Interpretation.DisagreeOn (fun c => c = charterWitness ∧ candidatePairDomain c)
+      charterCandidate.holds supervisoryCandidate.holds := by
+  refine ⟨charterWitness, ⟨rfl, candidatePairDomain_always charterWitness⟩, Or.inl ⟨?_, ?_⟩⟩
+  · exact charterCandidate_holds_charterWitness
+  · exact supervisoryCandidate_not_holds_of_convenes_negated charterWitness rfl
+
+/-- 章程候选与上级责令候选在 `charterWitness` 上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_charter_ordered :
+    Interpretation.DisagreeOn (fun c => c = charterWitness ∧ candidatePairDomain c)
+      charterCandidate.holds orderedCandidate.holds := by
+  refine ⟨charterWitness, ⟨rfl, candidatePairDomain_always charterWitness⟩, Or.inl ⟨?_, ?_⟩⟩
+  · exact charterCandidate_holds_charterWitness
+  · exact orderedCandidate_not_holds_of_convenes_negated charterWitness rfl
+
+/-- 章程候选与成员自行召集候选在 `charterWitness` 上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_charter_self :
+    Interpretation.DisagreeOn (fun c => c = charterWitness ∧ candidatePairDomain c)
+      charterCandidate.holds selfCandidate.holds := by
+  refine ⟨charterWitness, ⟨rfl, candidatePairDomain_always charterWitness⟩, Or.inl ⟨?_, ?_⟩⟩
+  · exact charterCandidate_holds_charterWitness
+  · exact selfCandidate_not_holds_of_qualified_negated charterWitness rfl
+
+/-- 章程候选与成员代表大会候选在只激活成员代表大会路径（含章程授权与召开）
+的同一见证上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_charter_representative :
+    Interpretation.DisagreeOn (fun c => c = representativeWitness ∧ candidatePairDomain c)
+      charterCandidate.holds representativeCandidate.holds := by
+  refine ⟨representativeWitness, ⟨rfl, candidatePairDomain_always representativeWitness⟩,
+    Or.inr ⟨?_, ?_⟩⟩
+  · exact representativeCandidate_holds_representativeWitness
+  · exact charterCandidate_not_holds_of_charter_negated representativeWitness rfl
+
+/-- 监事会候选与上级责令候选在只激活监事会路径的同一见证上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_supervisory_ordered :
+    Interpretation.DisagreeOn (fun c => c = supervisoryWitness ∧ candidatePairDomain c)
+      supervisoryCandidate.holds orderedCandidate.holds := by
+  refine ⟨supervisoryWitness, ⟨rfl, candidatePairDomain_always supervisoryWitness⟩, Or.inl ⟨?_, ?_⟩⟩
+  · exact supervisoryCandidate_holds_supervisoryWitness
+  · exact orderedCandidate_not_holds_of_convenes_negated supervisoryWitness rfl
+
+/-- 监事会候选与成员自行召集候选在只激活成员自行召集路径并满足资格字段的
+同一见证上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_supervisory_self :
+    Interpretation.DisagreeOn (fun c => c = selfWitness ∧ candidatePairDomain c)
+      supervisoryCandidate.holds selfCandidate.holds := by
+  refine ⟨selfWitness, ⟨rfl, candidatePairDomain_always selfWitness⟩, Or.inr ⟨?_, ?_⟩⟩
+  · exact selfCandidate_holds_selfWitness
+  · exact supervisoryCandidate_not_holds_of_convenes_negated selfWitness rfl
+
+/-- 监事会候选与成员代表大会候选在只激活成员代表大会路径（含章程授权与召开）
+的同一见证上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_supervisory_representative :
+    Interpretation.DisagreeOn (fun c => c = representativeWitness ∧ candidatePairDomain c)
+      supervisoryCandidate.holds representativeCandidate.holds := by
+  refine ⟨representativeWitness, ⟨rfl, candidatePairDomain_always representativeWitness⟩,
+    Or.inr ⟨?_, ?_⟩⟩
+  · exact representativeCandidate_holds_representativeWitness
+  · exact supervisoryCandidate_not_holds_of_convenes_negated representativeWitness rfl
+
+/-- 上级责令候选与成员自行召集候选在只激活上级责令路径的同一见证上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_ordered_self :
+    Interpretation.DisagreeOn (fun c => c = orderedWitness ∧ candidatePairDomain c)
+      orderedCandidate.holds selfCandidate.holds := by
+  refine ⟨orderedWitness, ⟨rfl, candidatePairDomain_always orderedWitness⟩, Or.inl ⟨?_, ?_⟩⟩
+  · exact orderedCandidate_holds_orderedWitness
+  · exact selfCandidate_not_holds_of_qualified_negated orderedWitness rfl
+
+/-- 上级责令候选与成员代表大会候选在只激活成员代表大会路径（含章程授权与召开）
+的同一见证上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_ordered_representative :
+    Interpretation.DisagreeOn (fun c => c = representativeWitness ∧ candidatePairDomain c)
+      orderedCandidate.holds representativeCandidate.holds := by
+  refine ⟨representativeWitness, ⟨rfl, candidatePairDomain_always representativeWitness⟩,
+    Or.inr ⟨?_, ?_⟩⟩
+  · exact representativeCandidate_holds_representativeWitness
+  · exact orderedCandidate_not_holds_of_convenes_negated representativeWitness rfl
+
+/-- 成员自行召集候选与成员代表大会候选在只激活成员代表大会路径（含章程授权与召开）
+的同一见证上结论相反。 -/
+@[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
+theorem candidate_disagree_self_representative :
+    Interpretation.DisagreeOn (fun c => c = representativeWitness ∧ candidatePairDomain c)
+      selfCandidate.holds representativeCandidate.holds := by
+  refine ⟨representativeWitness, ⟨rfl, candidatePairDomain_always representativeWitness⟩,
+    Or.inr ⟨?_, ?_⟩⟩
+  · exact representativeCandidate_holds_representativeWitness
+  · exact selfCandidate_not_holds_of_qualified_negated representativeWitness rfl
+
 /-- 防误报；不作为缺陷入库；待法学复核。代表机关路径的合成对照：已设立成员
 代表大会、章程授予第（四）项职权、代表会议召开且六十名代表中四十票赞成时，
 该候选路径成立；未设立成员代表大会或者章程未授权时，该路径不成立。 -/

@@ -8,16 +8,23 @@ hand-written ``@[legal_source]`` declarations under ``CnLaw/Semantics``.
 
 Classification policy (conservative):
 
-* A registered source whose national law id is absent from the skeleton, or
-  whose article/suffix is absent, is an ``article_mismatch`` hard failure.
+* A registered source whose law id starts with ``cn_`` is treated as a
+  national-law identifier: a malformed ``cn_…`` id, a valid-format id absent
+  from the skeleton, or an absent article/suffix is an ``article_mismatch``
+  hard failure.  Absent non-``cn_`` identifiers (for example the numeric MOJ
+  LawIDs 1586/1680) remain explicit ``non_national`` skips.
 * Paragraph paths are inventoried, not treated as hard failures.  The
   inventory distinguishes clean canonical paths, non-existent paragraphs/items,
-  printed-item parent paths, ``body`` placeholders, ranges, Chinese labels and
-  other non-canonical strings.
+  ambiguous item paths, printed-item parent paths, ``body`` placeholders,
+  ranges, Chinese labels and other non-canonical strings.
 * A printed item marker is only treated as a path mismatch when the skeleton
-  actually records a unique ``[paragraph, item]`` child path for that ordinal.
-  This keeps body-only laws whose items are recorded as independent paragraphs
-  (for example the SoldierRank decision) clean.
+  actually records a matching ``[paragraph, item]`` child path for that ordinal.
+  Candidate child paths are first narrowed by the declared numeric parent
+  paragraph.  If that still leaves multiple candidates, the declaration is
+  reported as ``ambiguous_item_path`` (advisory, with ``candidate_paths``)
+  instead of clean.  With no recorded matching child path, a canonical
+  paragraph remains clean, which keeps body-only laws whose items are recorded
+  as independent paragraphs (for example the SoldierRank decision) clean.
 * ``.pending``, ``fromFamily``/``family.source`` constructions and registered
   non-national law identifiers are skipped explicitly and counted.  They are
   never silently dropped.
@@ -53,6 +60,7 @@ PARAGRAPH_CLASSES = (
     "whole_article",
     "coarse_item_path",
     "item_path_mismatch",
+    "ambiguous_item_path",
     "missing_paragraph",
     "missing_child_path",
     "body_placeholder",
@@ -671,75 +679,133 @@ def single_printed_item_ordinal(quotation: str) -> int | None:
     return None
 
 
-def expected_single_item_path(quotation: str, section: Section) -> str | None:
-    """Return the unique recorded child path for a single printed item, if any."""
+def _declared_parent_paragraph(paragraph: str) -> int | None:
+    """Return the first numeric component for a canonical non-whole path."""
+
+    if paragraph == "0" or not CANONICAL_PATH_RE.fullmatch(paragraph):
+        return None
+    return int(paragraph.split(".", 1)[0])
+
+
+def item_path_candidates(
+    quotation: str, section: Section, declared_paragraph: str
+) -> tuple[str | None, list[str]]:
+    """Resolve a single printed item against recorded skeleton child paths.
+
+    Returns ``(expected_path, candidate_paths)``.  ``expected_path`` is set
+    only when exactly one candidate remains after narrowing by the declared
+    parent paragraph.  Multiple remaining candidates are returned in sorted
+    order so the caller can emit an advisory ambiguity instead of a clean
+    result.
+    """
 
     ordinal = single_printed_item_ordinal(quotation)
     if ordinal is None:
-        return None
-    matches = [
+        return None, []
+    matches = sorted(
         path
         for path in section.child_paths
         if len(path) == 2 and path[1] == ordinal and section.has_path(path)
-    ]
-    if len(matches) != 1:
-        return None
-    return ".".join(str(part) for part in matches[0])
+    )
+    parent = _declared_parent_paragraph(declared_paragraph)
+    if parent is not None:
+        narrowed = [path for path in matches if path[0] == parent]
+        if narrowed:
+            matches = narrowed
+    candidates = [f"{path[0]}.{path[1]}" for path in matches]
+    return (candidates[0] if len(candidates) == 1 else None), candidates
 
 
 def classify_paragraph(
     paragraph: str, quotation: str, section: Section
-) -> tuple[str, str | None, str]:
-    """Return ``(classification, expected_path, detail)`` for a paragraph field."""
+) -> tuple[str, str | None, list[str], str]:
+    """Return ``(classification, expected_path, candidate_paths, detail)``."""
 
+    expected, candidates = item_path_candidates(quotation, section, paragraph)
+    candidate_detail = f" (recorded candidates: {', '.join(candidates)})" if candidates else ""
     if paragraph == "0":
-        return "whole_article", None, "whole article anchor"
+        if len(candidates) > 1:
+            return (
+                "ambiguous_item_path",
+                None,
+                candidates,
+                "single printed item maps to multiple recorded child paths; "
+                f"whole-article anchor {paragraph!r} does not select one{candidate_detail}",
+            )
+        if expected is not None:
+            return (
+                "item_path_mismatch",
+                expected,
+                candidates,
+                f"single printed item quoted at whole-article path '0'; expected {expected!r}",
+            )
+        return "whole_article", None, [], "whole article anchor"
     if paragraph == "body":
-        return "body_placeholder", None, "literal 'body' placeholder; skeleton uses numeric paragraph paths"
+        return (
+            "body_placeholder",
+            None,
+            candidates,
+            "literal 'body' placeholder; skeleton uses numeric paragraph paths",
+        )
     if RANGE_PATH_RE.fullmatch(paragraph):
-        expected = expected_single_item_path(quotation, section)
         return (
             "range_path",
             expected,
+            candidates,
             "range-like paragraph string; reviewer must decide whole-article split or multiple sources",
         )
     if re.search(r"[\u4e00-\u9fff０-９（）]", paragraph):
-        expected = expected_single_item_path(quotation, section)
         detail = "non-numeric Chinese/combined label"
         if expected is not None and paragraph != expected:
             detail += f"; single printed item suggests canonical path {expected}"
-        return "chinese_label", expected, detail
+        elif len(candidates) > 1:
+            detail += "; single printed item is ambiguous among multiple recorded child paths"
+        return "chinese_label", expected, candidates, detail
 
     if not CANONICAL_PATH_RE.fullmatch(paragraph):
-        expected = expected_single_item_path(quotation, section)
-        return "noncanonical_other", expected, "not a canonical 0/dot-positive-integer path"
+        return "noncanonical_other", expected, candidates, "not a canonical 0/dot-positive-integer path"
 
     parts = tuple(int(part) for part in paragraph.split("."))
     if not section.has_path(parts):
         if len(parts) == 1:
-            return "missing_paragraph", None, f"paragraph {paragraph!r} is not in skeleton subs"
+            return (
+                "missing_paragraph",
+                expected,
+                candidates,
+                f"paragraph {paragraph!r} is not in skeleton subs",
+            )
         return (
             "missing_child_path",
-            None,
+            expected,
+            candidates,
             f"structural path {paragraph!r} is not recorded in skeleton subs/childPaths",
         )
 
-    expected = expected_single_item_path(quotation, section)
     if expected is not None and paragraph != expected:
         if expected.startswith(paragraph + "."):
             return (
                 "coarse_item_path",
                 expected,
+                candidates,
                 f"single printed item quoted with parent path {paragraph!r}; expected {expected!r}",
             )
         return (
             "item_path_mismatch",
             expected,
+            candidates,
             f"single printed item quoted at {paragraph!r}; expected {expected!r}",
         )
+    if expected is None and len(candidates) > 1:
+        return (
+            "ambiguous_item_path",
+            None,
+            candidates,
+            "single printed item remains ambiguous after declared-parent filtering; "
+            f"declared path {paragraph!r} does not select one{candidate_detail}",
+        )
     if len(parts) == 1:
-        return "canonical_paragraph", expected, "canonical paragraph path exists"
-    return "exact_child_path", expected, "canonical child path exists"
+        return "canonical_paragraph", expected, candidates, "canonical paragraph path exists"
+    return "exact_child_path", expected, candidates, "canonical child path exists"
 
 
 # ---------------------------------------------------------------------------
@@ -811,14 +877,30 @@ def build_report(root: Path) -> dict[str, Any]:
                 "quote": parsed["quotation"],
             }
 
+            if law_id.startswith("cn_") and not NATIONAL_LAW_ID_RE.fullmatch(law_id):
+                counts["article_failures"] += 1
+                article_failures.append(
+                    {
+                        **base,
+                        "failure": "malformed_national_law_id",
+                        "detail": (
+                            f"law id {law_id!r} starts with 'cn_' and is therefore treated "
+                            "as a national-law id, but its format does not match cn_XX_XXX"
+                        ),
+                    }
+                )
+                continue
+
             if law_id not in laws:
-                if NATIONAL_LAW_ID_RE.fullmatch(law_id):
+                if law_id.startswith("cn_"):
                     counts["article_failures"] += 1
+                    failure = "national_law_missing_from_skeleton"
+                    detail = f"national law id {law_id!r} is absent from CnLawNational/S"
                     article_failures.append(
                         {
                             **base,
-                            "failure": "national_law_missing_from_skeleton",
-                            "detail": f"national law id {law_id!r} is absent from CnLawNational/S",
+                            "failure": failure,
+                            "detail": detail,
                         }
                     )
                 else:
@@ -843,7 +925,7 @@ def build_report(root: Path) -> dict[str, Any]:
                 )
                 continue
 
-            classification, expected, detail = classify_paragraph(
+            classification, expected, candidates, detail = classify_paragraph(
                 parsed["paragraph"], parsed["quotation"], section
             )
             counts["audited_registered"] += 1
@@ -852,6 +934,7 @@ def build_report(root: Path) -> dict[str, Any]:
                 **base,
                 "classification": classification,
                 "expected_path": expected,
+                "candidate_paths": candidates,
                 "detail": detail,
             }
             all_records.append(record)
@@ -941,6 +1024,8 @@ def render_inventory(report: dict[str, Any]) -> str:
         lines.append("Paragraph findings (advisory inventory; review before editing):")
         for row in report["paragraph_findings"]:
             extra = f" expected={row['expected_path']}" if row["expected_path"] else ""
+            if len(row.get("candidate_paths", [])) > 1:
+                extra += " candidates=" + ",".join(row["candidate_paths"])
             lines.append(
                 f"  [{row['classification']}] {row['path']}:{row['line']} {row['name']} | "
                 f"law={row['law']} article={row['article']} suffix={row['suffix']} "

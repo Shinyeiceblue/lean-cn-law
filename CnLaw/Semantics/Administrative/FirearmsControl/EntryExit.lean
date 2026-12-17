@@ -613,6 +613,21 @@ private def art34Feasible (c : Art34Case) : Prop :=
   c.intendsExport = .established ∧ c.removalNeededForExport = .established ∧
   c.removedFromMission = .established ∧ c.mfaExportNotified = .established
 
+/-- 第34条同案比较的派生合成夹具：仅外交部特别安排事实为否定。 -/
+@[legal_auxiliary "第34条同案分歧对照的派生合成事实夹具，不是个案事实认定"]
+private def art34WitnessNoMfa : Art34Case :=
+  { art34Witness with mfaSpecialArrangement := .negated }
+
+/-- 第34条同案比较的派生合成夹具：仅转交或托运事实为否定。 -/
+@[legal_auxiliary "第34条同案分歧对照的派生合成事实夹具，不是个案事实认定"]
+private def art34WitnessNoConsignment : Art34Case :=
+  { art34Witness with consignmentOrTransfer := .negated }
+
+/-- 第34条同案比较的派生合成夹具：仅另行出境许可事实为否定。 -/
+@[legal_auxiliary "第34条同案分歧对照的派生合成事实夹具，不是个案事实认定"]
+private def art34WitnessNoExitPermit : Art34Case :=
+  { art34Witness with separateExitPermit := .negated }
+
 /-- 第34条同一合成场景下，五候选读法两两与严格字面读法分歧；严格字面读法不通过。防误报；不作为缺陷入库；待法学复核。 -/
 theorem art34_candidates_disagree :
     art34Feasible art34Witness ∧
@@ -637,6 +652,75 @@ theorem art34_candidates_disagree :
     simp [art34ExitPermitCandidate, art34Witness]
   · simp [art34Rule, assessArt34, art34Witness, FactStatus.not, FactStatus.or, FactStatus.and]
   · simp [art34Rule, assessArt34, art34Witness, FactStatus.not, FactStatus.or, FactStatus.and]
+
+/-- 第34条同一合成场景下，四个替代候选读法两两分歧（六对）；三个派生见证均满足与严格字面对照相同的基本域。防误报；不作为缺陷入库；待法学复核。 -/
+theorem art34_alternative_candidates_disagree :
+    art34Feasible art34WitnessNoMfa ∧
+    art34Feasible art34WitnessNoConsignment ∧
+    art34Feasible art34WitnessNoExitPermit ∧
+    DisagreeOn art34Feasible art34DailyCarryCandidate.holds
+      art34MfaArrangementCandidate.holds ∧
+    DisagreeOn art34Feasible art34DailyCarryCandidate.holds
+      art34ConsignmentCandidate.holds ∧
+    DisagreeOn art34Feasible art34DailyCarryCandidate.holds
+      art34ExitPermitCandidate.holds ∧
+    DisagreeOn art34Feasible art34MfaArrangementCandidate.holds
+      art34ConsignmentCandidate.holds ∧
+    DisagreeOn art34Feasible art34MfaArrangementCandidate.holds
+      art34ExitPermitCandidate.holds ∧
+    DisagreeOn art34Feasible art34ConsignmentCandidate.holds
+      art34ExitPermitCandidate.holds := by
+  have hNoMfa : art34Feasible art34WitnessNoMfa := by
+    simp [art34Feasible, art34WitnessNoMfa, art34Witness]
+  have hNoConsignment : art34Feasible art34WitnessNoConsignment := by
+    simp [art34Feasible, art34WitnessNoConsignment, art34Witness]
+  have hNoExitPermit : art34Feasible art34WitnessNoExitPermit := by
+    simp [art34Feasible, art34WitnessNoExitPermit, art34Witness]
+  have hDailyNoMfa : art34DailyCarryCandidate.holds art34WitnessNoMfa := by
+    simp [art34DailyCarryCandidate, art34WitnessNoMfa, art34Witness]
+  have hMfaNoMfa : ¬ art34MfaArrangementCandidate.holds art34WitnessNoMfa := by
+    simp [art34MfaArrangementCandidate, art34WitnessNoMfa, art34Witness]
+  have hConsignmentNoMfa : art34ConsignmentCandidate.holds art34WitnessNoMfa := by
+    simp [art34ConsignmentCandidate, art34WitnessNoMfa, art34Witness]
+  have hExitPermitNoMfa : art34ExitPermitCandidate.holds art34WitnessNoMfa := by
+    simp [art34ExitPermitCandidate, art34WitnessNoMfa, art34Witness]
+  have hDailyNoConsignment :
+      art34DailyCarryCandidate.holds art34WitnessNoConsignment := by
+    simp [art34DailyCarryCandidate, art34WitnessNoConsignment, art34Witness]
+  have hMfaNoConsignment :
+      art34MfaArrangementCandidate.holds art34WitnessNoConsignment := by
+    simp [art34MfaArrangementCandidate, art34WitnessNoConsignment, art34Witness]
+  have hConsignmentNoConsignment :
+      ¬ art34ConsignmentCandidate.holds art34WitnessNoConsignment := by
+    simp [art34ConsignmentCandidate, art34WitnessNoConsignment, art34Witness]
+  have hExitPermitNoConsignment :
+      art34ExitPermitCandidate.holds art34WitnessNoConsignment := by
+    simp [art34ExitPermitCandidate, art34WitnessNoConsignment, art34Witness]
+  have hDailyNoExitPermit :
+      art34DailyCarryCandidate.holds art34WitnessNoExitPermit := by
+    simp [art34DailyCarryCandidate, art34WitnessNoExitPermit, art34Witness]
+  have hMfaNoExitPermit :
+      art34MfaArrangementCandidate.holds art34WitnessNoExitPermit := by
+    simp [art34MfaArrangementCandidate, art34WitnessNoExitPermit, art34Witness]
+  have hConsignmentNoExitPermit :
+      art34ConsignmentCandidate.holds art34WitnessNoExitPermit := by
+    simp [art34ConsignmentCandidate, art34WitnessNoExitPermit, art34Witness]
+  have hExitPermitNoExitPermit :
+      ¬ art34ExitPermitCandidate.holds art34WitnessNoExitPermit := by
+    simp [art34ExitPermitCandidate, art34WitnessNoExitPermit, art34Witness]
+  refine ⟨hNoMfa, hNoConsignment, hNoExitPermit, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact ⟨art34WitnessNoMfa, hNoMfa,
+      Or.inl ⟨hDailyNoMfa, hMfaNoMfa⟩⟩
+  · exact ⟨art34WitnessNoConsignment, hNoConsignment,
+      Or.inl ⟨hDailyNoConsignment, hConsignmentNoConsignment⟩⟩
+  · exact ⟨art34WitnessNoExitPermit, hNoExitPermit,
+      Or.inl ⟨hDailyNoExitPermit, hExitPermitNoExitPermit⟩⟩
+  · exact ⟨art34WitnessNoConsignment, hNoConsignment,
+      Or.inl ⟨hMfaNoConsignment, hConsignmentNoConsignment⟩⟩
+  · exact ⟨art34WitnessNoExitPermit, hNoExitPermit,
+      Or.inl ⟨hMfaNoExitPermit, hExitPermitNoExitPermit⟩⟩
+  · exact ⟨art34WitnessNoExitPermit, hNoExitPermit,
+      Or.inl ⟨hConsignmentNoExitPermit, hExitPermitNoExitPermit⟩⟩
 
 /-- 第34条五候选解释全部未核验且均不进入现行规则集。防误报；不作为缺陷入库；待法学复核。 -/
 theorem art34_candidates_unverified :

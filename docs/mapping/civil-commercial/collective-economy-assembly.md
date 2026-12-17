@@ -39,24 +39,7 @@
 | 成员自行召集 | 第26条成员大会为权力机构；第27条第2款未规定联名门槛和程序 | `unverified` |
 | 成员代表大会行使第（四）项职权 | 第28条第4款未排除第（四）项；但成员代表大会本身由理事会召集 | `unverified` |
 
-`candidate_outcomes_differ` 保留原有证明：字面解释与章程替代召集候选在同一案件上给出相反结论。在该案中，理事会拒绝召集，但章程另定的召集主体已经召集，通知、出席、主持人、一人一票和六十人中的四十票均满足；字面解释认为罢免决议不能成立，章程候选认为可以成立。`no_verified_conclusion` 进一步说明：由于全部候选均未核验，候选集合不能推出唯一现行结论。该结果只证明解释分歧与待核状态，不把任何候选写成现行法，也不认定立法瑕疵。
-
-#### 模型内六种已登记候选的十五对区分
-
-下列结果只陈述**模型内六种已登记 `unverified` 候选的逐对区分**：在明确写出的合成见证上，一个已登记候选的 `holds` 为真，另一个为假，二者均确定到 `.established`／`.negated`，不依赖 `.undetermined`。这些见证由 `councilWitness`、`charterWitness` 及四个派生见证构成，每条路径只激活自己的触发事实，并把其余候选的对应触发字段记为否定；例如章程另定召集主体的 `charterConvenes` 与章程授权成员代表大会行使罢免权的 `charterConfersRecall` 是两个不同字段，成员自行召集则同时要求 `membersSelfConvene` 与 `selfConvocationQualified` 成立。代表候选的见证还要求 `representativeAssembly`、`charterConfersRecall`、`representativesConvene` 成立，并以六十名代表、四十票赞成达到第28条第5款门槛。这些合成事实不主张六条路径在现实中当然互斥、并存或者其中哪一条合法。
-
-新增的十四个公开定理都以 `candidatePairDomain`（逐一取出六候选的 `applies` 条件）与指定见证相等的案件为共同适用域，故见证同时满足候选适用条件：
-
-| 合成见证 | 成立的候选 → 不成立的候选 | 公开定理 |
-| --- | --- | --- |
-| `councilWitness`（仅字面路径） | 字面 → 监事会、上级责令、成员自行 | `candidate_disagree_literal_supervisory`、`candidate_disagree_literal_ordered`、`candidate_disagree_literal_self` |
-| `charterWitness`（仅章程替代召集；既有字面／章程定理见上文） | 章程 → 监事会、上级责令、成员自行 | `candidate_disagree_charter_supervisory`、`candidate_disagree_charter_ordered`、`candidate_disagree_charter_self` |
-| `supervisoryWitness`（仅监事会召集） | 监事会 → 上级责令 | `candidate_disagree_supervisory_ordered` |
-| `orderedWitness`（仅上级责令召集） | 上级责令 → 成员自行 | `candidate_disagree_ordered_self` |
-| `selfWitness`（仅成员自行召集且资格字段成立） | 成员自行 → 监事会 | `candidate_disagree_supervisory_self` |
-| `representativeWitness`（仅成员代表大会，章程授权并已召开） | 代表 → 字面、章程、监事会、上级责令、成员自行 | `candidate_disagree_literal_representative`、`candidate_disagree_charter_representative`、`candidate_disagree_supervisory_representative`、`candidate_disagree_ordered_representative`、`candidate_disagree_self_representative` |
-
-以既有 `candidate_outcomes_differ` 连同上述十四个新定理，六候选的全部十五个无序对都各自具有同案 `Interpretation.DisagreeOn` 见证。这些定理只证明已登记候选在同一合成案件上的真值相反，不证明现实中路径当然互斥，也不选择、认可或者优先适用任何候选。
+`candidate_outcomes_differ` 证明字面解释与章程替代召集候选在同一案件上给出相反结论：理事会拒绝召集、但章程另定的召集主体已经召集，通知、出席、主持人、一人一票和六十人中的四十票均满足时，字面解释认为罢免决议不能成立，章程候选认为可以成立。`no_verified_conclusion` 进一步说明：由于全部候选均未核验，候选集合不能推出唯一现行结论。该结果只证明解释分歧与待核状态，不把任何候选写成现行法，也不认定立法瑕疵。新增 15 个公开分歧定理：其中 14 个补齐其余 14 对，另一个在同一压缩见证集上重证字面–章程对，使 `compactWitnessA`、`compactWitnessB`、`compactWitnessC` 三个合成事实覆盖六候选全部 `C(6,2)=15` 对。六候选在三个见证上的布尔签名依次为字面 `100`、章程 `010`、监事会 `001`、上级责令 `011`、成员自行 `101`、成员代表大会 `110`，互不相同；原 `candidate_outcomes_differ` 保留不变。两位布尔见证至多产生 `2²=4` 种签名，不足以区分六候选，所以三个见证达到 Boolean 信息论下界；这只说明所选合成见证集的规模，不声称找出了现实事实空间中的唯一最优测试集，也不改变六候选全部 `.unverified` 的法学判断。
 
 ### 三、合成回归
 

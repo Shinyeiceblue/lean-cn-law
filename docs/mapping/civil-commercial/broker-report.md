@@ -143,7 +143,7 @@
 复核关联：
 https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=339664250
 
-由协调者办理后续复核登记。
+后续复核登记通过公开协作看板办理。
 
 ### 模型边界
 

@@ -79,7 +79,7 @@ Lean 模块：`CnLaw.Semantics.CivilCommercial.Succession.LastLetter`。
 的具体衔接方式，留待法学复核。复核分支是模型的保守处理，
 不是现行规范新增的法定程序，亦不预断规范冲突已经成立。
 
-相关复核交由本专题协调者处理：
+相关复核登记见公开协作看板：
 https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=339641986
 
 仅核验经外部确认属于自然人遗书的具体内容。本人签名、真实

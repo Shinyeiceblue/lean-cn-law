@@ -182,7 +182,8 @@ No unsupported competing interpretation is presented as
 established law. If independent legal review identifies a
 substantive interpretive conflict, the project's No-Hiding
 Rule requires representation through the interpretation
-kernel and registration for review by the coordinating task.
+kernel and registration for review through the project's
+public review process.
 
 Task:
 [loan-extension](https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=339670635).

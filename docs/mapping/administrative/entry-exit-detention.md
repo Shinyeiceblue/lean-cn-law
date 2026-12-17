@@ -2,7 +2,7 @@
 
 ## 出境入境管理法第58–64条：盘问、拘留审查、限制活动范围、遣送出境与羁押
 
-《中华人民共和国出境入境管理法》（`cn_04_058`）2012-06-30 通过，2013-07-01 施行，现行有效。官方公开来源：[国家法律法规数据库](https://flk.npc.gov.cn/)（核对日期 2026-12-15）。本专题只使用任务提供的现行文本第58–64条。[Lean 模块](../../../CnLaw/Semantics/Administrative/EntryExit/DetentionAndRepatriation.lean)的定理前缀为 `CnLaw.Semantics.EntryExit`。
+《中华人民共和国出境入境管理法》（`cn_04_058`）2012-06-30 通过，2013-07-01 施行，现行有效。官方公开来源：[国家法律法规数据库](https://flk.npc.gov.cn/)（核对日期 2026-12-15）。本专题只使用官方公布的现行文本第58–64条。[Lean 模块](../../../CnLaw/Semantics/Administrative/EntryExit/DetentionAndRepatriation.lean)的定理前缀为 `CnLaw.Semantics.EntryExit`。
 
 以“单次措施、单个主体、单一时点”为单位记录事实。事实三值分别为已证实、已否定和未核定；未知事实不推定为已满足或已违反。期限以日计，二十四小时以小时计；一年按完整年数比较。主体身份、措施类别、批准、查清日期和实际羁押场所均须外部核定。
 

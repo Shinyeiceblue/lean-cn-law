@@ -165,7 +165,7 @@ an external legal determination.
 Review reference:
 https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=339664250
 
-Subsequent review registration is reserved for the coordinator.
+Subsequent review registration is tracked on the public collaboration board.
 
 ### Limitations
 

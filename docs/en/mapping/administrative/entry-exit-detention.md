@@ -2,7 +2,7 @@
 
 ## Exit-Entry Administration Law Articles 58–64 — questioning, detention review, restricted activity, repatriation and custody
 
-The Exit and Entry Administration Law of the People's Republic of China (`cn_04_058`) was adopted on 2012-06-30 and took effect on 2013-07-01. It remains in force. Official public source: [National Laws and Regulations Database](https://flk.npc.gov.cn/) (checked 2026-12-15). This topic uses only Articles 58–64 of the current text supplied with the task. The [Lean module](../../../../CnLaw/Semantics/Administrative/EntryExit/DetentionAndRepatriation.lean) uses the theorem prefix `CnLaw.Semantics.EntryExit`.
+The Exit and Entry Administration Law of the People's Republic of China (`cn_04_058`) was adopted on 2012-06-30 and took effect on 2013-07-01. It remains in force. Official public source: [National Laws and Regulations Database](https://flk.npc.gov.cn/) (checked 2026-12-15). This topic uses only Articles 58–64 of the current officially published text. The [Lean module](../../../../CnLaw/Semantics/Administrative/EntryExit/DetentionAndRepatriation.lean) uses the theorem prefix `CnLaw.Semantics.EntryExit`.
 
 Facts are recorded for one measure, one person and one point in time. Facts may be established, negated or undetermined; an unknown fact is not presumed satisfied or violated. Periods are counted in days, the 24-hour inquiry limit in hours, and the entry-ban range in completed years. Identity, measure category, approval, ascertainment date and actual place of custody require external verification.
 

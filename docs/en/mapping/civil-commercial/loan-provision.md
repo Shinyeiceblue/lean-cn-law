@@ -275,4 +275,4 @@ The module does not modify existing loan modules or duplicate
 Article 675 repayment-term rules.
 
 Global registration, axiom auditing and independent legal
-review remain the responsibility of the coordinating workflow.
+review are handled through the project's public review process.

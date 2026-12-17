@@ -423,7 +423,7 @@ work under fixed lump-sum pricing. It relates to Article 10
 and is not migrated into JG9.
 
 This finding is limited to the reviewed official release
-and the public search performed for this task.
+and the public search performed for this topic.
 
 It does not assert that no relevant published judicial
 decision exists elsewhere.

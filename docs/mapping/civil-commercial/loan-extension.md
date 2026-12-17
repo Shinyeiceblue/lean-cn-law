@@ -146,7 +146,7 @@ Lean 模块：
 
 未构造两种未经官方依据支持的所谓现行法解释。
 如独立法学复核确认存在实质解释分歧，应依项目反隐藏冲突
-规则接入多解释内核并登记复核，由主协调对话办理。
+规则接入多解释内核并登记复核，按项目公开复核流程办理。
 
 任务：
 [loan-extension](https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=339670635)。

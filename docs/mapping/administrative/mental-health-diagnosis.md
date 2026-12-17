@@ -15,7 +15,7 @@
 | 第28条第3款 | 接到送诊患者而拒绝作出诊断即落入不得拒诊；本款未限定机构资质。 | `refusalViolation_iff` |
 | 第29条第1款 | 诊断须由精神科执业医师作出；已作出诊断而非精神科执业医师作出即与本款不符。 | `unqualifiedDiagnosis_iff` |
 | 第29条第2款 | 依第28条第2款送诊且机构已接诊时，留院、立即指派精神科执业医师诊断、及时出具结论三项分别核实。 | `para2Compliant_iff` |
-| 第25、28、29条衔接 | 不具备第25条条件而接到第28条第2款送诊时，第29条第2款义务与第25条准入条件可同时触发。三种候选读法（转诊优先、就地诊断、上级会诊）均未获有权解释确认，模型并列登记并证明同一案件上结论分歧，不选定现行法结论，不认定立法瑕疵。 | `capabilityConflict_iff`、`conflict_duties_coexist`、`transfer_onSite_disagreement`、`onSite_consultation_disagreement`、`admissionCandidates_not_current`、`conflict_unresolved_in_current_rules` |
+| 第25、28、29条衔接 | 不具备第25条条件而接到第28条第2款送诊时，第29条第2款义务与第25条准入条件可同时触发。三种候选读法（转诊优先、就地诊断、上级会诊）均未获有权解释确认，模型并列登记并逐对证明三项候选两两结论分歧，不选定现行法结论，不认定立法瑕疵。 | `capabilityConflict_iff`、`conflict_duties_coexist`、`transfer_onSite_disagreement`、`onSite_consultation_disagreement`、`transfer_consultation_disagreement`、`admissionCandidates_not_current`、`conflict_unresolved_in_current_rules` |
 | 第30条 | 严重精神障碍加第2款两类情形之一（伤害自身或危害他人安全的行为或危险）构成非自愿住院依据；自愿住院与法定情形并行，第31条同意另查。 | `groundsPara2_iff`、`permissibleAdmission_iff` |
 | 第31条 | 第30条第2款第1项情形下，监护人同意方应住院，不同意不得住院；居家患者监护人负看护管理义务。 | `item1Hospitalization_iff`、`item1Prohibition_iff`、`homeCareBreach_iff` |
 | 第32条第1、2款 | 第1款请求权仅以“第30条第2款第2项情形 + 患者或监护人异议并不同意住院”为要件，不并入是否已经提出请求；未行使请求权的患者或监护人仍享有该权利。第2款另行核对已经提出请求、自收到诊断结论之日起三日内、向原机构或其他具有合法资质的机构提出。承担机构须指派初次诊断医师以外的精神科执业医师（原文“二名”，模型按不少于二名检验），面见询问并由收治机构配合，及时出具再次诊断结论。 | `rediagnosisTrigger_iff`、`rediagnosis_right_before_request`、`rediagnosisRequestOk_iff`、`rediagnosis_day_boundary`、`rediagnosisPanelOk_iff`、`rediagnosisPanel_boundary` |
@@ -38,7 +38,7 @@
 
 第25条要求具备精神科执业医师、护士、设施设备、管理制度与质量监控并办理机构手续；第28条第3款要求接到送诊患者不得拒绝诊断；第29条第2款对依第28条第2款送诊者要求留院、立即指派精神科执业医师诊断并及时出具结论，原文未将“医疗机构”限定为符合第25条条件的机构，也未设置转诊或上级会诊替代规则。`capabilityConflict_iff` 只证明两项法定要求的适用条件可在同一接诊案件上同时成立，`conflict_duties_coexist` 证明履行留院指派等动作不消除资质缺口。
 
-三种候选读法均登记为 `.unverified`：转诊优先读法认为条件不具备时本地留院指派义务不成立而应先转诊；就地诊断读法按第29条第2款文义认为义务不因条件欠缺而免除；上级会诊读法认为留院义务保留但本地诊断须取得符合第25条条件的医师支持。`transfer_onSite_disagreement` 与 `onSite_consultation_disagreement` 证明同一案件上结论分歧；`admissionCandidates_not_current` 证明三种读法均不进入现行可接受规则集，`conflict_unresolved_in_current_rules` 证明现行规则下不存在确定结论。上述定理不认定 `legislativeDefect`，不把任一读法定为现行法结论。
+三种候选读法均登记为 `.unverified`：转诊优先读法认为条件不具备时本地留院指派义务不成立而应先转诊；就地诊断读法按第29条第2款文义认为义务不因条件欠缺而免除；上级会诊读法认为留院义务保留但本地诊断须取得符合第25条条件的医师支持。`transfer_onSite_disagreement`、`onSite_consultation_disagreement` 与 `transfer_consultation_disagreement` 逐对证明三项候选的结论分歧；其中第三对在已取得合格上级支持时，转诊优先读法否定本地义务，上级会诊读法肯定本地义务。`admissionCandidates_not_current` 证明三种读法均不进入现行可接受规则集，`conflict_unresolved_in_current_rules` 证明现行规则下不存在确定结论。上述定理不认定 `legislativeDefect`，不把任一读法定为现行法结论。
 
 ### 合成回归与边界
 

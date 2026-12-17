@@ -43,6 +43,12 @@
   },
   {
     "law_id": "cn_06_017",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.Science.BenefitRecovery",
+    "theorem": "CnLaw.Semantics.ScienceBenefitRecovery.transferredOnly_includeAllNonMonetary_disagreement"
+  },
+  {
+    "law_id": "cn_06_017",
     "article": "57",
     "module": "CnLaw.Semantics.Social.Science.BenefitRecovery",
     "theorem": "CnLaw.Semantics.ScienceBenefitRecovery.award57_spec"

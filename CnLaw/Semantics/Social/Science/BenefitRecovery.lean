@@ -325,4 +325,14 @@ theorem recoveryCandidates_disagree_and_pending :
     · intro h
       simp [includeTaxCandidate, coveredByReturn, qualificationOnlyCase] at h
 
+/-- 同一税收优惠合成场景也区分首尾两项候选：仅限现金实物与覆盖全部非款物优惠。
+防误报；不作为缺陷入库；待法学复核。 -/
+theorem transferredOnly_includeAllNonMonetary_disagreement :
+    Interpretation.DisagreeOn (fun c => c = taxOnlyCase)
+      transferredOnlyCandidate.holds includeAllNonMonetaryCandidate.holds := by
+  refine ⟨taxOnlyCase, rfl, Or.inr ⟨?_, ?_⟩⟩
+  · simp [includeAllNonMonetaryCandidate, coveredByReturn, taxOnlyCase]
+  · intro h
+    simp [transferredOnlyCandidate, coveredByReturn, taxOnlyCase] at h
+
 end CnLaw.Semantics.ScienceBenefitRecovery

@@ -431,6 +431,20 @@ theorem onSite_consultation_disagreement :
     · unfold consultationCandidate localDutyConsult conditionsMet para2Trigger emergencyReferral
       decide
 
+/-- 同一冲突案件上，转诊优先读法与上级会诊读法结论相反（已取得合格上级支持时）。 -/
+theorem transfer_consultation_disagreement :
+    Interpretation.DisagreeOn conflictDomain transferCandidate.holds consultationCandidate.holds := by
+  refine ⟨⟨⟨.negated, .negated, .negated, .established, .established, .established⟩,
+      ⟨.negated, .negated, .negated, .negated, .negated, .negated, .negated⟩,
+      .established, .negated, .negated, .negated, .established⟩, ?_, ?_⟩
+  · unfold conflictDomain capabilityConflict para2Trigger emergencyReferral conditionsMet
+    decide
+  · refine Or.inr ⟨?_, ?_⟩
+    · unfold consultationCandidate localDutyConsult conditionsMet para2Trigger emergencyReferral
+      decide
+    · unfold transferCandidate localDutyTransfer conditionsMet para2Trigger emergencyReferral
+      decide
+
 /-- 三种候选读法均为未核验，均不进入现行可接受规则集。 -/
 theorem admissionCandidates_not_current :
     ∀ cand ∈ admissionCandidates, cand.isCurrent = false := by

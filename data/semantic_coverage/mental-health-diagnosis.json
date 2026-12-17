@@ -75,6 +75,12 @@
     "law_id": "cn_04_059",
     "article": "29",
     "module": "CnLaw.Semantics.Administrative.MentalHealth.DiagnosisAndAdmission",
+    "theorem": "CnLaw.Semantics.MentalHealth.Diagnosis.transfer_consultation_disagreement"
+  },
+  {
+    "law_id": "cn_04_059",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.MentalHealth.DiagnosisAndAdmission",
     "theorem": "CnLaw.Semantics.MentalHealth.Diagnosis.admissionCandidates_not_current"
   },
   {

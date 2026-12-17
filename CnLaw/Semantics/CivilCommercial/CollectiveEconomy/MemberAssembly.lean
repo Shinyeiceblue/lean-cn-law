@@ -1516,7 +1516,7 @@ theorem candidate_disagree_ordered_representative :
   rcases compactWitness_outcomes with ⟨_, _, ⟨_, _, _, hO, _, hR⟩⟩
   exact ⟨compactWitnessC, ⟨rfl, candidatePairDomain_always compactWitnessC⟩, Or.inl ⟨hO, hR⟩⟩
 
-/-- 成员自行与成员代表大会候选在见证 A 上结论相反（签名 `101` 对 `110`）。 -/
+/-- 成员自行与成员代表大会候选在见证 C 上结论相反（签名 `101` 对 `110`）。 -/
 @[legal_auxiliary "候选解释分歧的合成核验，不是法定结论"]
 theorem candidate_disagree_self_representative :
     Interpretation.DisagreeOn (fun c => c = compactWitnessC ∧ candidatePairDomain c)

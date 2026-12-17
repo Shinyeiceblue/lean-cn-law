@@ -185,7 +185,10 @@
 
 `resetCandidate` 仅为 `counterfactual`。
 `amendment_reset_disagreement` 在上述共同域用表中第一行
-证明重置日期会改变排除结果。`comparison_candidates_not_current`
+证明重置日期会改变排除结果。`strict_after_reset_disagreement` 复用同一见证，
+进一步区分严格晚于施行日口径（`notTriggered`）与重置界限口径（`excluded`）；
+三项比较候选在 `comparisonDomain` 上由此两两均有 `DisagreeOn` 见证。
+`comparison_candidates_not_current`
 证明三个比较候选均未进入现行可接受规则集。
 
 ### 6. 证据缺失和程序矛盾
@@ -391,7 +394,7 @@ S1：固定2009-10-02申请再审、无审监决定，2009-09-30终审为排除�
 S2：两类再审行为分别在2009-10-01触发排除；通过 `art5Model.expected.2`
 分别检查两个类型化路径。主法日期前提单独检查2020-12-31及2021-01-01。
 施行当日分歧定理现命名为 `art5_commencement_interpretation_divergence`；
-`amendment_reset_disagreement`、
+`amendment_reset_disagreement`、`strict_after_reset_disagreement`、
 `comparison_candidates_not_current` 以及原候选 ID `property-temporal-inclusive`、
 `property-temporal-strict-after`、`property-temporal-reset` 均保留。
 本次不变更法学采纳状态，不将合成测试标作真实案例。

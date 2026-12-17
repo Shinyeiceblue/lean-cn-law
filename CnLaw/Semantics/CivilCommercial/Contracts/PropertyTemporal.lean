@@ -624,6 +624,14 @@ theorem amendment_reset_disagreement :
   rw [amendment_reset_counterexamples.1]
   decide
 
+/-- 同一重置界限见证也区分严格施行后口径与重置口径：前者不排除，后者排除。 -/
+theorem strict_after_reset_disagreement :
+    DisagreeOn comparisonDomain strictAfterCandidate.holds resetCandidate.holds := by
+  refine ⟨⟨.known 20201231, .known 20210102, .absent⟩, ⟨_, rfl⟩,
+    Or.inr ⟨amendment_reset_counterexamples.2.1, ?_⟩⟩
+  change ¬ strictAfterDiagnostic (.known 20201231) (.known 20210102) .absent = .excluded
+  decide
+
 theorem comparison_candidates_not_current :
     inclusiveCandidate.isCurrent = false ∧
     strictAfterCandidate.isCurrent = false ∧

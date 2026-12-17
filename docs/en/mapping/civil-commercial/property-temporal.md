@@ -210,6 +210,9 @@ Theorems:
 `resetCandidate` has status `counterfactual`.
 `amendment_reset_disagreement` uses the first row in the same domain
 to show how resetting the date changes exclusion.
+`strict_after_reset_disagreement` reuses that witness to separate the strict-after
+reading (`notTriggered`) from the reset-threshold reading (`excluded`), so all
+three comparison candidates now have pairwise `DisagreeOn` witnesses on `comparisonDomain`.
 `comparison_candidates_not_current` proves that none of the three
 comparison candidates enters the current rule set.
 
@@ -448,7 +451,8 @@ contrast is checked through `art5Model.expected.1`. S2: each retrial action on
 `art5Model.expected.2`. The separate main-law premise is checked for 2020-12-31
 and 2021-01-01. The commencement-day theorem is now named
 `art5_commencement_interpretation_divergence`; its statement and proof,
-`amendment_reset_disagreement`, `comparison_candidates_not_current` and candidate
+`amendment_reset_disagreement`, `strict_after_reset_disagreement`,
+`comparison_candidates_not_current` and candidate
 IDs `property-temporal-inclusive`, `property-temporal-strict-after`,
 `property-temporal-reset` are retained. This revision changes no legal adoption
 status and does not present synthetic tests as actual judgments.

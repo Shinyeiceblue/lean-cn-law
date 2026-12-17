@@ -600,6 +600,34 @@ theorem application_diverges :
   right
   exact ⟨by decide, by decide⟩
 
+/-- 候选解释 A、B、C 之间也逐对分歧：沿用前两项既有见证，不新增合成事实。
+调查澄清且未整改、未验收、未申请批准时 A 与 B、C 相反；已验收但未申请批准时 B 与 C 相反。
+防误报；不作为缺陷入库；待法学复核。 -/
+@[legal_auxiliary "候选解释 A、B、C 之间的逐对分歧合成核验；三候选均非现行规则，不改变待法学复核状态"]
+theorem alternative_candidates_pairwise_diverge :
+    CnLaw.Interpretation.DisagreeOn (fun _ : ClearedCase => True)
+      (fun c => clearedBasisRelease c = .established)
+      (fun c => analogyRelease c = .established) ∧
+    CnLaw.Interpretation.DisagreeOn (fun _ : ClearedCase => True)
+      (fun c => clearedBasisRelease c = .established)
+      (fun c => applicationRelease c = .established) ∧
+    CnLaw.Interpretation.DisagreeOn (fun _ : ClearedCase => True)
+      (fun c => analogyRelease c = .established)
+      (fun c => applicationRelease c = .established) := by
+  refine ⟨?_, ?_, ?_⟩
+  · refine ⟨⟨⟨.established, .negated, .negated, 1, .negated⟩,
+      .established, .negated, .negated, .negated, .negated⟩, trivial, Or.inl ⟨?_, ?_⟩⟩
+    · decide
+    · decide
+  · refine ⟨⟨⟨.established, .negated, .established, 1, .negated⟩,
+      .established, .negated, .negated, .negated, .negated⟩, trivial, Or.inl ⟨?_, ?_⟩⟩
+    · decide
+    · decide
+  · refine ⟨⟨⟨.established, .negated, .established, 1, .negated⟩,
+      .established, .negated, .negated, .negated, .negated⟩, trivial, Or.inl ⟨?_, ?_⟩⟩
+    · decide
+    · decide
+
 /-- 第 73 条第 3 款：整改后仍未达到持续性经营规则要求且严重影响正常经营，
 监管机构有权撤销部分或全部期货业务许可、关闭部分或全部分支机构。两个效果共用
 同一触发，但是否部分、全部及具体范围仍由监管机构裁量。 -/

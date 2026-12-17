@@ -111,6 +111,12 @@
     "law_id": "cn_03_023",
     "article": "73",
     "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.SupervisionMeasures",
+    "theorem": "CnLaw.Semantics.FuturesSupervision.alternative_candidates_pairwise_diverge"
+  },
+  {
+    "law_id": "cn_03_023",
+    "article": "73",
+    "module": "CnLaw.Semantics.Economic.FinancialRegulation.Futures.SupervisionMeasures",
     "theorem": "CnLaw.Semantics.FuturesSupervision.revocationEffects_iff"
   },
   {

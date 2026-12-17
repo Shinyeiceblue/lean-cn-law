@@ -144,10 +144,10 @@ private theorem decide_eq_flag (p : Prop) [Decidable p] (flag : Bool) :
 
 theorem checked_iff (panel : PanelKind) (tier : Threshold) (c : Counts) (checks : SeatChecks) :
     assess (.confirmed panel) (some tier) (some c) = .checked checks ↔
-      c.Valid ∧
-      (checks.meetsMinimum = true ↔ minimumSeats tier ≤ c.total) ∧
-      (checks.odd = true ↔ c.total % 2 = 1) ∧
-      (checks.meetsExpertRatio = true ↔ 2 * c.total ≤ 3 * c.experts) := by
+      (c.Valid ∧
+        (checks.meetsMinimum = true ↔ minimumSeats tier ≤ c.total) ∧
+        (checks.odd = true ↔ c.total % 2 = 1) ∧
+        (checks.meetsExpertRatio = true ↔ 2 * c.total ≤ 3 * c.experts)) := by
   by_cases h : c.Valid
   · cases checks
     simp [assess, h, decide_eq_flag, expert_ratio_iff]

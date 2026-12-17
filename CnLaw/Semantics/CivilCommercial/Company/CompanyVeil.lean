@@ -51,7 +51,8 @@ def sole (d : Debtor) (s : Nat) : Bool :=
   decide (s ∈ d.owners) && d.owners.all (· == s) && decide (d.independence = .failed)
 
 theorem sole_iff (d : Debtor) (s : Nat) :
-    sole d s = true ↔ (∀ t, t ∈ d.owners ↔ t = s) ∧ d.independence = .failed := by
+    sole d s = true ↔
+      ((∀ t, t ∈ d.owners ↔ t = s) ∧ d.independence = .failed) := by
   simp only [sole, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, beq_iff_eq]
   constructor
   · rintro ⟨⟨hs, hall⟩, hf⟩
@@ -70,9 +71,9 @@ def shareholderLiable (d : Debtor) (s : Nat) (events : List Episode) : Bool :=
 
 theorem shareholder_iff (d : Debtor) (s : Nat) (events : List Episode) :
     shareholderLiable d s events = true ↔
-      (∃ e ∈ events, e.shareholder = s ∧ e.shareholder ∈ d.owners ∧ d.company ∈ e.used ∧
+      ((∃ e ∈ events, e.shareholder = s ∧ e.shareholder ∈ d.owners ∧ d.company ∈ e.used ∧
         misconduct e d.company = true) ∨
-      ((∀ t, t ∈ d.owners ↔ t = s) ∧ d.independence = .failed) := by
+        ((∀ t, t ∈ d.owners ↔ t = s) ∧ d.independence = .failed)) := by
   simp [shareholderLiable, vertical, sole_iff, and_assoc]
 
 theorem without_misconduct (d : Debtor) (s : Nat) (events : List Episode)
